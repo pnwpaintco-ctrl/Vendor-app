@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>PNW Vendor Check-In</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: white;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+      color: #38bdf8;
+    }
+    .card {
+      background: #1e293b;
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 15px;
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 5px 0;
+      border-radius: 6px;
+      border: none;
+    }
+    button {
+      padding: 10px;
+      border: none;
+      border-radius: 6px;
+      background: #38bdf8;
+      color: black;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .vendor {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 10px;
+    }
+    .yes {
+      background: #22c55e;
+      color: white;
+    }
+    .no {
+      background: #ef4444;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+
+<h1>PNW Vendor Check-In</h1>
+
+<div class="card">
+  <input id="jobName" placeholder="Job Name">
+  <input id="jobAddress" placeholder="Job Address">
+  <button onclick="addJob()">Add Job</button>
+</div>
+
+<div id="jobs"></div>
+
+<script>
+  let jobs = [];
+
+  function addJob() {
+    const name = document.getElementById("jobName").value;
+    const address = document.getElementById("jobAddress").value;
+
+    if (!name) return;
+
+    jobs.push({
+      id: Date.now(),
+      name,
+      address,
+      vendors: []
+    });
+
+    document.getElementById("jobName").value = "";
+    document.getElementById("jobAddress").value = "";
+
+    render();
+  }
+
+  function addVendor(jobId) {
+    const vendorName = prompt("Enter vendor (Painting, Flooring, etc)");
+    if (!vendorName) return;
+
+    const job = jobs.find(j => j.id === jobId);
+    job.vendors.push({
+      id: Date.now(),
+      name: vendorName,
+      done: false
+    });
+
+    render();
+  }
+
+  function toggleVendor(jobId, vendorId) {
+    const job = jobs.find(j => j.id === jobId);
+    const vendor = job.vendors.find(v => v.id === vendorId);
+    vendor.done = !vendor.done;
+    render();
+  }
+
+  function render() {
+    const container = document.getElementById("jobs");
+    container.innerHTML = "";
+
+    jobs.forEach(job => {
+      const div = document.createElement("div");
+      div.className = "card";
+
+      div.innerHTML = `
+        <strong>${job.name}</strong><br>
+        <small>${job.address}</small><br><br>
+        <button onclick="addVendor(${job.id})">Add Vendor</button>
+        <div>
+          ${job.vendors.map(v => `
+            <div class="vendor">
+              <span>${v.name}</span>
+              <button class="${v.done ? 'yes' : 'no'}"
+                onclick="toggleVendor(${job.id}, ${v.id})">
+                ${v.done ? 'YES' : 'NO'}
+              </button>
+            </div>
+          `).join("")}
+        </div>
+      `;
+
+      container.appendChild(div);
+    });
+  }
+</script>
+
+</body>
+</html>
